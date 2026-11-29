@@ -1,57 +1,31 @@
-/*********************************************************************
- * @file  Apllication.h
- * @author <mettre l'adresse mail ou nom prenom>
- * @brief Fichier header de l'application
- *********************************************************************/
-#ifndef APPLICATION_H_
-#define APPLICATION_H_
-
 #ifndef APPLICATION_H_
 #define APPLICATION_H_
 
 #include "PotentiometerSensor.h"
 
 class Application {
+
 private:
+
+    // Potentiometer used to control the reactor power.
     PotentiometerSensor pot;
+
+    // Time of the previous serial display.
     unsigned long lastPrintTime;
 
 public:
+
+    // Constructor.
     Application();
+
+    // Destructor.
     ~Application();
 
+    // Initializes the application and its components.
     void init(void);
+
+    // Runs the application.
     void run(void);
 };
-#endif
 
-
-/**
-  * @class Application
-  * @brief Classe Application 
-*/    
-class Application
-{
-  public :
-    /**
-     * @fn Application();
-     * @brief Constructeur par defaut
-    */    
-    Application();
-    /**
-     * @fn Application();
-     * @brief Destructeur
-    */    
-    ~Application();    
-    /**
-     * @fn void init(void)
-     * @brief Fonction d'initialisation de l'application
-    */
-    void init(void);
-    /**
-     * @fn void run(void)
-     * @brief Fonction de lancement de l'application
-    */
-    void run(void);
-};
 #endif

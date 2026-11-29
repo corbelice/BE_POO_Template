@@ -3,6 +3,14 @@
 
 #include "Spaceship.h"
 
+// Possible game states.
+    enum class GameState {
+        Idle,
+        Running,
+        Victory,
+        Defeat
+    };
+
 class Game {
 
 private:
@@ -10,8 +18,8 @@ private:
     // Spaceship controlled by the player.
     Spaceship spaceship;
 
-    // Indicates whether the game is running.
-    bool running;
+    // Current state of the game.
+    GameState state;
 
     // Game duration: 2 minutes in milliseconds.
     const unsigned long duration = 120000;
@@ -60,6 +68,9 @@ public:
 
     // Returns whether the reactor is overheating.
     bool isOverheating() const;
+
+    // Returns the current game state.
+    GameState getState() const;
 };
 
 #endif

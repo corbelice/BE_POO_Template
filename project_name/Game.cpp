@@ -4,7 +4,7 @@
 // CONSTRUCTOR
 // ==========================================
 
-Game::Game() : running(false),
+Game::Game() : state(GameState::Idle),
                startTime(0),
                elapsedTime(0),
                lastUpdateTime(0) {
@@ -19,7 +19,7 @@ Game::Game() : running(false),
 void Game::start(unsigned long currentTime) {
 
     spaceship.reset();
-    running = true;
+    state = GameState::Running;
     startTime = currentTime;
     elapsedTime = 0;
 
@@ -33,7 +33,7 @@ void Game::start(unsigned long currentTime) {
 void Game::update(unsigned long currentTime) {
 
     // Do nothing if the game is not running.
-    if (!running) {
+    if (state != GameState::Running) {
         return;
     }
 
@@ -94,6 +94,7 @@ void Game::update(unsigned long currentTime) {
 
     // Damage the spaceship during critical overheating.
     if (spaceship.getTemperature() >= criticalThreshold) {
+
         spaceship.setIntegrity(
             spaceship.getIntegrity() - integrityLossRate * deltaSeconds
         );
@@ -104,18 +105,26 @@ void Game::update(unsigned long currentTime) {
     // END OF THE GAME
     // ==========================================
 
-    // Stop the game when the time limit is reached.
-    if (elapsedTime >= duration) {
-        stop();
+    // Defeat if the spaceship is no longer operational.
+    if (!spaceship.isOperational()) {
+
+        state = GameState::Defeat;
     }
-}
+
+    // Victory if the spaceship survives until the time limit.
+    else if (elapsedTime >= duration) {
+
+        state = GameState::Victory;
+    }
+
+} // End of update().
 
 
-// Stops the current game.
+// Stops the current game manually.
 
 void Game::stop() {
 
-    running = false;
+    state = GameState::Idle;
 }
 
 
@@ -127,7 +136,15 @@ void Game::stop() {
 
 bool Game::isRunning() const {
 
-    return running;
+    return state == GameState::Running;
+}
+
+
+// Returns the current game state.
+
+GameState Game::getState() const {
+
+    return state;
 }
 
 

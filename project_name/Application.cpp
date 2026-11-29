@@ -52,10 +52,20 @@ void Application::run(void) {
 
         // Update the spaceship and game state.
         game.update(now);
+        
+        // Display the final game result.
+        if (game.getState() == GameState::Victory) {
+
+            Serial.println("VICTORY!");
+
+        } else if (game.getState() == GameState::Defeat) {
+
+            Serial.println("DEFEAT!");
+        }
     }
 
-    // Display the potentiometer values every 300 ms.
-    if (now - lastPrintTime >= 300) {
+    // Display the game state every 300 ms while the game is running.
+    if (game.isRunning() && now - lastPrintTime >= 300) {
 
     lastPrintTime = now;
 
@@ -72,12 +82,12 @@ void Application::run(void) {
     // Display spaceship energy.
     Serial.print(" | Energy: ");
     Serial.print(game.getSpaceship().getEnergy(), 1);
-    Serial.println(" %");
+    Serial.print(" %");
 
     // Display spaceship temperature.
     Serial.print(" | Temperature: ");
     Serial.print(game.getSpaceship().getTemperature(), 1);
-    Serial.println(" C");
+    Serial.print(" C");
 
     // Display spaceship integrity.
     Serial.print(" | Integrity: ");

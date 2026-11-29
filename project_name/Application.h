@@ -2,6 +2,7 @@
 #define APPLICATION_H_
 
 #include "PotentiometerSensor.h"
+#include "Game.h"
 
 class Application {
 
@@ -12,6 +13,9 @@ private:
 
     // Time of the previous serial display.
     unsigned long lastPrintTime;
+
+    // Main game engine.
+    Game game;
 
 public:
 

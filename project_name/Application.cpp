@@ -26,6 +26,10 @@ void Application::init(void) {
     pot.initialize();
 
     Serial.println("PotentiometerSensor initialise sur A0");
+
+    // Start the game.
+    game.start(millis());
+    
 }
 
 // ==========================================
@@ -37,22 +41,57 @@ void Application::run(void) {
     // Get the current time in milliseconds.
     unsigned long now = millis();
 
+    // Read the normalized potentiometer value.
+    float pct = pot.read();
+
+    // Update the game while it is running.
+    if (game.isRunning()) {
+
+        // Set the reactor power using the potentiometer.
+        game.getSpaceship().setReactorPower(pct);
+
+        // Update the spaceship and game state.
+        game.update(now);
+    }
+
     // Display the potentiometer values every 300 ms.
     if (now - lastPrintTime >= 300) {
 
-        lastPrintTime = now;
+    lastPrintTime = now;
 
-        // Read the raw analog value.
-        int raw = pot.readRaw();
+    // Read the raw analog value.
+    int raw = pot.readRaw();
 
-        // Read the normalized percentage.
-        float pct = pot.read();
+    // Display potentiometer values.
+    Serial.print("Brut: ");
+    Serial.print(raw);
+    Serial.print(" | Pourcentage: ");
+    Serial.print(pct, 1);
+    Serial.print(" %");
 
-        // Display the values in the serial monitor.
-        Serial.print("Brut: ");
-        Serial.print(raw);
-        Serial.print(" | Pourcentage: ");
-        Serial.print(pct, 1);
-        Serial.println(" %");
-    }
+    // Display spaceship energy.
+    Serial.print(" | Energy: ");
+    Serial.print(game.getSpaceship().getEnergy(), 1);
+    Serial.println(" %");
+
+    // Display spaceship temperature.
+    Serial.print(" | Temperature: ");
+    Serial.print(game.getSpaceship().getTemperature(), 1);
+    Serial.println(" C");
+
+    // Display spaceship integrity.
+    Serial.print(" | Integrity: ");
+    Serial.print(game.getSpaceship().getIntegrity(), 1);
+    Serial.print(" %");
+
+    // Display spaceship oxygen.
+    Serial.print(" | Oxygen: ");
+    Serial.print(game.getSpaceship().getOxygen(), 1);
+    Serial.print(" %");
+
+    // Display remaining time in seconds.
+    Serial.print(" | Time: ");
+    Serial.print(game.getRemainingTime() / 1000.0f, 1);
+    Serial.println(" s");
+}
 }

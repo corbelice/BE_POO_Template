@@ -1,3 +1,4 @@
+
 #include "Game.h"
 #include <cstdlib>
 
@@ -27,6 +28,9 @@ void Game::start(unsigned long currentTime) {
 
     // Initialize the time of the last update.
     lastUpdateTime = currentTime;
+
+    // Initialize the time of the last incident check.
+    lastIncidentTime = currentTime;
 }
 
 
@@ -82,7 +86,8 @@ void Game::update(unsigned long currentTime) {
     // ==========================================
 
     // Calculate the temperature variation per second.
-    float temperatureVariation = 0.02f * spaceship.getReactorPower() - 1.0f;
+    float temperatureVariation =
+        0.02f * spaceship.getReactorPower() - 1.0f;
 
     // Update the reactor temperature.
     spaceship.setTemperature(
@@ -100,6 +105,34 @@ void Game::update(unsigned long currentTime) {
         spaceship.setIntegrity(
             spaceship.getIntegrity() - integrityLossRate * deltaSeconds
         );
+    }
+
+
+    // ==========================================
+    // RANDOM INCIDENT MANAGEMENT
+    // ==========================================
+
+    // Check for a random incident every 10 seconds.
+    // Do not trigger an incident if the game is ending.
+    if (elapsedTime < duration &&
+        spaceship.isOperational() &&
+        currentTime - lastIncidentTime >= incidentInterval) {
+
+        // Update the time of the last incident check.
+        lastIncidentTime = currentTime;
+
+        // Only trigger a failure if none is already active.
+        if (!spaceship.hasElectricalFailure()) {
+
+            // Generate a random number between 0 and 99.
+            int randomValue = std::rand() % 100;
+
+            // Trigger an electrical failure with a 30% probability.
+            if (randomValue < failureProbability) {
+
+                spaceship.triggerElectricalFailure();
+            }
+        }
     }
 
 

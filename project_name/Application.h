@@ -3,6 +3,7 @@
 
 #include "PotentiometerSensor.h"
 #include "ButtonSensor.h"
+#include "Buzzer.h"
 #include "Game.h"
 
 class Application {
@@ -14,6 +15,9 @@ private:
 
     // Push button used to repair electrical failures.
     ButtonSensor button;
+    
+    // Buzzer used to signal failures.
+    Buzzer buz;
 
     // Time of the previous serial display.
     unsigned long lastPrintTime;

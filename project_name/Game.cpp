@@ -1,4 +1,5 @@
 #include "Game.h"
+#include <cstdlib>
 
 // ==========================================
 // CONSTRUCTOR
@@ -7,7 +8,8 @@
 Game::Game() : state(GameState::Idle),
                startTime(0),
                elapsedTime(0),
-               lastUpdateTime(0) {
+               lastUpdateTime(0),
+               lastIncidentTime(0) {
 }
 
 // ==========================================

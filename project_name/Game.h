@@ -45,6 +45,15 @@ private:
     // Integrity loss per second during critical overheating.
     const float integrityLossRate = 2.0f;
 
+    // Time between two incident checks (10 seconds).
+    const unsigned long incidentInterval = 10000;
+
+    // Probability of an electrical failure (30%).
+    const int failureProbability = 30;
+
+    // Time of the previous incident check.
+    unsigned long lastIncidentTime;
+
 public:
     // Constructor.
     Game();

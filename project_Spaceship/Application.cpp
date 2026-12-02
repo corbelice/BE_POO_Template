@@ -5,11 +5,11 @@
 // CONSTRUCTOR AND DESTRUCTOR
 // ==========================================
 
-// Initializes the potentiometer on analog pin A0.
+// Initialize the sensors and actuators.
 Application::Application()
     : pot(A0, 1023.0f),
       button(D5),
-      buz(D12),
+      buz(D6),
       lastPrintTime(0) {
 }
 
@@ -32,13 +32,12 @@ void Application::init(void) {
     // Initialize the actuators.
     buz.initialize();
 
-    Serial.println("PotentiometerSensor initialise sur A0");
-    Serial.println("Buzzer initialise sur 12C");
-    Serial.println("ButtonSensor initialise sur D5");
+    Serial.println("PotentiometerSensor initialized on A0");
+    Serial.println("Buzzer initialized on D6");
+    Serial.println("ButtonSensor initialized on D5");
 
     // Start the game.
     game.start(millis());
-    
 }
 
 // ==========================================
@@ -50,22 +49,43 @@ void Application::run(void) {
     // Get the current time in milliseconds.
     unsigned long now = millis();
 
-    // Test des capteurs et actionneurs
+    // ==========================================
+    // SENSOR MANAGEMENT
+    // ==========================================
 
     // Read the normalized potentiometer value.
     float pct = pot.read();
-    // Read the button value.
+
+    // Update the button state and apply debouncing.
+    button.update(now);
+
+    // Read the debounced button state.
     bool buttonPressed = button.isPressed();
+
+    // Detect a new button press.
+    bool newPress = button.wasPressed();
+
+    // ==========================================
+    // GAME MANAGEMENT
+    // ==========================================
 
     // Update the game while it is running.
     if (game.isRunning()) {
+
+        // Repair the electrical failure on a new button press.
+        if (newPress && game.getSpaceship().hasElectricalFailure()) {
+
+            game.getSpaceship().repairElectricalFailure();
+
+            Serial.println("Electrical failure repaired!");
+        }
 
         // Set the reactor power using the potentiometer.
         game.getSpaceship().setReactorPower(pct);
 
         // Update the spaceship and game state.
         game.update(now);
-        
+
         // Display the final game result.
         if (game.getState() == GameState::Victory) {
 
@@ -77,52 +97,63 @@ void Application::run(void) {
         }
     }
 
-    // Display the game state every 300 ms while the game is running.
+    // ==========================================
+    // SERIAL MONITOR AND ACTUATOR TEST
+    // ==========================================
+
+    // Display the game state every 300 ms
+    // while the game is running.
     if (game.isRunning() && now - lastPrintTime >= 300) {
 
-    lastPrintTime = now;
+        lastPrintTime = now;
 
-    buz.beep(50); // Beep for 50 milliseconds to indicate the game is running.
+        // Temporary buzzer test.
+        buz.beep(50);
 
-    // Read the raw analog value.
-    int raw = pot.readRaw();
+        // Read the raw analog value.
+        int raw = pot.readRaw();
 
-    // Display potentiometer values.
-    Serial.print("Brut: ");
-    Serial.print(raw);
-    Serial.print(" | Pourcentage: ");
-    Serial.print(pct, 1);
-    Serial.print(" %");
+        // Display potentiometer values.
+        Serial.print("Raw: ");
+        Serial.print(raw);
+        Serial.print(" | Percentage: ");
+        Serial.print(pct, 1);
+        Serial.print(" %");
 
-    // Display spaceship energy.
-    Serial.print(" | Energy: ");
-    Serial.print(game.getSpaceship().getEnergy(), 1);
-    Serial.print(" %");
+        // Display spaceship energy.
+        Serial.print(" | Energy: ");
+        Serial.print(game.getSpaceship().getEnergy(), 1);
+        Serial.print(" %");
 
-    // Display spaceship temperature.
-    Serial.print(" | Temperature: ");
-    Serial.print(game.getSpaceship().getTemperature(), 1);
-    Serial.print(" C");
+        // Display spaceship temperature.
+        Serial.print(" | Temperature: ");
+        Serial.print(game.getSpaceship().getTemperature(), 1);
+        Serial.print(" C");
 
-    // Display spaceship integrity.
-    Serial.print(" | Integrity: ");
-    Serial.print(game.getSpaceship().getIntegrity(), 1);
-    Serial.print(" %");
+        // Display spaceship integrity.
+        Serial.print(" | Integrity: ");
+        Serial.print(game.getSpaceship().getIntegrity(), 1);
+        Serial.print(" %");
 
-    // Display spaceship oxygen.
-    Serial.print(" | Oxygen: ");
-    Serial.print(game.getSpaceship().getOxygen(), 1);
-    Serial.print(" %");
+        // Display spaceship oxygen.
+        Serial.print(" | Oxygen: ");
+        Serial.print(game.getSpaceship().getOxygen(), 1);
+        Serial.print(" %");
 
-    // Display button state.
-    Serial.print(" | Button: ");
-    Serial.print(buttonPressed ? "PRESSED" : "RELEASED");
+        // Display the debounced button state.
+        Serial.print(" | Button: ");
+        Serial.print(buttonPressed ? "PRESSED" : "RELEASED");
 
-    // Display remaining time in seconds.
-    Serial.print(" | Time: ");
-    Serial.print(game.getRemainingTime() / 1000.0f, 1);
-    Serial.println(" s");
+        // Display the electrical failure state.
+        Serial.print(" | Electrical failure: ");
+        Serial.print(
+            game.getSpaceship().hasElectricalFailure()
+            ? "YES" : "NO"
+        );
 
-    
-}
+        // Display remaining time in seconds.
+        Serial.print(" | Time: ");
+        Serial.print(game.getRemainingTime() / 1000.0f, 1);
+        Serial.println(" s");
+    }
 }

@@ -2,6 +2,7 @@
 #define APPLICATION_H_
 
 #include "PotentiometerSensor.h"
+#include "ButtonSensor.h"
 #include "Game.h"
 
 class Application {
@@ -10,6 +11,9 @@ private:
 
     // Potentiometer used to control the reactor power.
     PotentiometerSensor pot;
+
+    // Push button used to repair electrical failures.
+    ButtonSensor button;
 
     // Time of the previous serial display.
     unsigned long lastPrintTime;

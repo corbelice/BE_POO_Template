@@ -7,7 +7,9 @@
 
 // Initializes the potentiometer on analog pin A0.
 Application::Application()
-    : pot(A0, 1023.0f), lastPrintTime(0) {
+    : pot(A0, 1023.0f),
+      button(D5),
+      lastPrintTime(0) {
 }
 
 Application::~Application() {
@@ -22,8 +24,9 @@ void Application::init(void) {
     // Initialize serial communication.
     Serial.begin(115200);
 
-    // Initialize the potentiometer.
+    // Initialize the sensors.
     pot.initialize();
+    button.initialize();
 
     Serial.println("PotentiometerSensor initialise sur A0");
 
@@ -43,6 +46,8 @@ void Application::run(void) {
 
     // Read the normalized potentiometer value.
     float pct = pot.read();
+    // Read the button value.
+    bool buttonPressed = button.isPressed();
 
     // Update the game while it is running.
     if (game.isRunning()) {
@@ -99,9 +104,15 @@ void Application::run(void) {
     Serial.print(game.getSpaceship().getOxygen(), 1);
     Serial.print(" %");
 
+    // Display button state.
+    Serial.print(" | Button: ");
+    Serial.print(buttonPressed ? "PRESSED" : "RELEASED");
+
     // Display remaining time in seconds.
     Serial.print(" | Time: ");
     Serial.print(game.getRemainingTime() / 1000.0f, 1);
     Serial.println(" s");
+
+    
 }
 }

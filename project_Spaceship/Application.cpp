@@ -9,7 +9,7 @@
 Application::Application()
     : pot(A0, 1023.0f),
       button(D5),
-      buz(D12),
+      buz(D6),
       lastPrintTime(0) {
 }
 
@@ -33,13 +33,15 @@ void Application::init(void) {
     buz.initialize();
 
     Serial.println("PotentiometerSensor initialise sur A0");
-    Serial.println("Buzzer initialise sur 12C");
+    Serial.println("Buzzer initialise sur D6");
     Serial.println("ButtonSensor initialise sur D5");
 
     // Start the game.
     game.start(millis());
     
 }
+
+
 
 // ==========================================
 // APPLICATION LOOP
@@ -81,8 +83,6 @@ void Application::run(void) {
     if (game.isRunning() && now - lastPrintTime >= 300) {
 
     lastPrintTime = now;
-
-    buz.beep(50); // Beep for 50 milliseconds to indicate the game is running.
 
     // Read the raw analog value.
     int raw = pot.readRaw();

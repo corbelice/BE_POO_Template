@@ -12,6 +12,7 @@ Application::Application()
     : pot(A0, 1023.0f),
       button(D5),
       buz(D6),
+      server(80),
       lastPrintTime(0) {
 }
 
@@ -42,19 +43,44 @@ void Application::init(void) {
     screen.initialize();
     screen.displayText("Space Survival", "System online");
 
+    // Configure and connect to the WiFi network.
     WiFi.mode(WIFI_STA);
     WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
-    while (WiFi.status()==WL_CONNECTED) {
-    delay(500);
-    Serial.print(".");
+    unsigned long wifiStartTime = millis();
+
+    // Wait until the WiFi connection is established.
+    while ((WiFi.status() != WL_CONNECTED) && (millis() - wifiStartTime < 15000)) {
+        delay(500);
+        Serial.print(".");
+        
     }
-    Serial.println("WiFi connected!");
+
+    // Check whether the connection was successful.
+    if (WiFi.status() == WL_CONNECTED) {
+
+        // Retrieve the IP address as a string.
+        String IP = WiFi.localIP().toString();
+
+        // Display the IP address on the LCD.
+        screen.displayText("IP address:", IP.c_str());
+
+        // Display connection information.
+        Serial.println("WiFi connected!");
+        Serial.print("IP address: ");
+        Serial.println(IP);
+
+    } else {
+
+        // Continue without a WiFi connection.
+        Serial.println("WiFi connection failed!");
+        screen.displayText("WiFi failed", "Offline mode");
+    }
+
+    
 
     // Start the game.
     game.start(millis());
 }
-
-
 
 // ==========================================
 // APPLICATION LOOP

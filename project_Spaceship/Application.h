@@ -5,6 +5,7 @@
 #include "ButtonSensor.h"
 #include "Buzzer.h"
 #include "Game.h"
+#include "LCDDisplay.h"
 
 class Application {
 
@@ -18,6 +19,8 @@ private:
     
     // Buzzer used to signal failures.
     Buzzer buz;
+    // Screen to rpint thr ip address.
+    LCDDisplay screen;
 
     // Time of the previous serial display.
     unsigned long lastPrintTime;

@@ -1,5 +1,7 @@
 #include "Application.h"
 #include <Arduino.h>
+#include <ESP8266WiFi.h>
+#include "secrets.h"
 
 // ==========================================
 // CONSTRUCTOR AND DESTRUCTOR
@@ -36,6 +38,9 @@ void Application::init(void) {
     Serial.println("PotentiometerSensor initialized on A0");
     Serial.println("Buzzer initialized on D6");
     Serial.println("ButtonSensor initialized on D5");
+
+    screen.initialize();
+    screen.displayText("Space Survival", "System online");
 
     // Start the game.
     game.start(millis());

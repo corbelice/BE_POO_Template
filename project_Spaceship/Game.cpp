@@ -61,13 +61,12 @@ void Game::update(unsigned long currentTime) {
     // Store the current time for the next update.
     lastUpdateTime = currentTime;
 
-
     // ==========================================
     // ENERGY MANAGEMENT
     // ==========================================
 
     // Calculate the energy produced per second by the reactor.
-    float energyProduction = spaceship.getReactorPower() / 100.0f;
+    float energyProduction = (spaceship.getReactorPower()*maxEnergyProduction) / 100.0f;
 
     // Disable energy production during an electrical failure.
     if (spaceship.hasElectricalFailure()) {
@@ -87,7 +86,7 @@ void Game::update(unsigned long currentTime) {
 
     // Calculate the temperature variation per second.
     float temperatureVariation =
-        0.02f * spaceship.getReactorPower() - 1.0f;
+        0.04f * spaceship.getReactorPower() - 2.0f;
 
     // Update the reactor temperature.
     spaceship.setTemperature(
@@ -135,7 +134,6 @@ void Game::update(unsigned long currentTime) {
         }
     }
 
-
     // ==========================================
     // END OF THE GAME
     // ==========================================
@@ -174,14 +172,12 @@ bool Game::isRunning() const {
     return state == GameState::Running;
 }
 
-
 // Returns the current game state.
 
 GameState Game::getState() const {
 
     return state;
 }
-
 
 // Returns the remaining time in milliseconds.
 
@@ -190,14 +186,12 @@ unsigned long Game::getRemainingTime() const {
     return duration - elapsedTime;
 }
 
-
 // Returns whether the reactor is overheating.
 
 bool Game::isOverheating() const {
 
     return spaceship.getTemperature() >= overheatThreshold;
 }
-
 
 // Returns a reference to the original spaceship.
 

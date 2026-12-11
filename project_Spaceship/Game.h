@@ -31,19 +31,22 @@ private:
     unsigned long elapsedTime;
 
     // Energy consumption per second.
-    const float energyConsumption = 0.5f;
+    const float energyConsumption = 2.0f;
+
+    // Max Energy consumption per second.
+    const float maxEnergyProduction = 4.0f;
 
     // Temperature threshold for triggering an overheating alarm.
-    const float overheatThreshold = 70.0f;
+    const float overheatThreshold = 60.0f;
 
     // Temperature threshold for damaging the spaceship.
-    const float criticalThreshold = 90.0f;  
+    const float criticalThreshold = 75.0f;  
 
     // Time of the previous game update.
     unsigned long lastUpdateTime;
 
     // Integrity loss per second during critical overheating.
-    const float integrityLossRate = 2.0f;
+    const float integrityLossRate = 5.0f;
 
     // Time between two incident checks (10 seconds).
     const unsigned long incidentInterval = 10000;

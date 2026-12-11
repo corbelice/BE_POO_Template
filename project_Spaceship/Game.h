@@ -33,7 +33,7 @@ private:
     // Energy consumption per second.
     const float energyConsumption = 2.0f;
 
-    // Max Energy consumption per second.
+    // Maximum energy production per second.
     const float maxEnergyProduction = 4.0f;
 
     // Temperature threshold for triggering an overheating alarm.
@@ -56,6 +56,12 @@ private:
 
     // Time of the previous incident check.
     unsigned long lastIncidentTime;
+
+    // Oxygen recovery rate per second.
+    const float oxygenRecoveryRate = 1.0f;
+
+    // Oxygen loss rate per second.
+    const float oxygenLossRate = 4.0f;
 
 public:
     // Constructor.

@@ -79,7 +79,6 @@ void Game::update(unsigned long currentTime) {
         + (energyProduction - energyConsumption) * deltaSeconds
     );
 
-
     // ==========================================
     // TEMPERATURE MANAGEMENT
     // ==========================================
@@ -93,7 +92,6 @@ void Game::update(unsigned long currentTime) {
         spaceship.getTemperature() + temperatureVariation * deltaSeconds
     );
 
-
     // ==========================================
     // INTEGRITY MANAGEMENT
     // ==========================================
@@ -106,6 +104,23 @@ void Game::update(unsigned long currentTime) {
         );
     }
 
+    // ==========================================
+    // OXYGEN MANAGEMENT
+    // ==========================================
+
+    // Disable energy production during an electrical failure.
+    if (spaceship.hasElectricalFailure()) {
+
+        spaceship.setOxygen(
+            spaceship.getOxygen() - oxygenLossRate* deltaSeconds
+        );
+
+    } else {
+
+        spaceship.setOxygen(
+            spaceship.getOxygen() + oxygenRecoveryRate* deltaSeconds
+        );
+    }
 
     // ==========================================
     // RANDOM INCIDENT MANAGEMENT

@@ -7,6 +7,8 @@
 #include "Game.h"
 #include "LCDDisplay.h"
 
+#include <ESP8266WebServer.h>
+
 class Application {
 
 private:
@@ -22,11 +24,16 @@ private:
     // Screen to rpint thr ip address.
     LCDDisplay screen;
 
+    ESP8266WebServer server;
+
     // Time of the previous serial display.
     unsigned long lastPrintTime;
 
     // Main game engine.
     Game game;
+
+    // Send the current game state to the web browser.
+    void handleState();
 
 public:
 

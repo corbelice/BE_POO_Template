@@ -1,3 +1,4 @@
+
 #include "Application.h"
 #include <Arduino.h>
 #include <ESP8266WiFi.h>
@@ -35,7 +36,6 @@ void Application::init(void) {
     // Initialize the actuators.
     buz.initialize();
 
-
     Serial.println("PotentiometerSensor initialized on A0");
     Serial.println("Buzzer initialized on D6");
     Serial.println("ButtonSensor initialized on D5");
@@ -46,13 +46,15 @@ void Application::init(void) {
     // Configure and connect to the WiFi network.
     WiFi.mode(WIFI_STA);
     WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+
     unsigned long wifiStartTime = millis();
 
     // Wait until the WiFi connection is established.
-    while ((WiFi.status() != WL_CONNECTED) && (millis() - wifiStartTime < 15000)) {
+    while ((WiFi.status() != WL_CONNECTED) &&
+           (millis() - wifiStartTime < 15000)) {
+
         delay(500);
         Serial.print(".");
-        
     }
 
     // Check whether the connection was successful.
@@ -69,14 +71,21 @@ void Application::init(void) {
         Serial.print("IP address: ");
         Serial.println(IP);
 
+        // Register the game state route.
+        server.on("/state", HTTP_GET, [this]() {
+            handleState();
+        });
+
+        // Start the HTTP server.
+        server.begin();
+        Serial.println("HTTP server started!");
+
     } else {
 
         // Continue without a WiFi connection.
         Serial.println("WiFi connection failed!");
         screen.displayText("WiFi failed", "Offline mode");
     }
-
-    
 
     // Start the game.
     game.start(millis());
@@ -87,6 +96,9 @@ void Application::init(void) {
 // ==========================================
 
 void Application::run(void) {
+
+    // Handle incoming HTTP requests.
+    server.handleClient();
 
     // Get the current time in milliseconds.
     unsigned long now = millis();
@@ -149,9 +161,8 @@ void Application::run(void) {
 
         lastPrintTime = now;
 
-    // Read the raw analog value.
-    int raw = pot.readRaw();
-
+        // Read the raw analog value.
+        int raw = pot.readRaw();
 
         // Display potentiometer values.
         Serial.print("Raw: ");
@@ -197,3 +208,78 @@ void Application::run(void) {
         Serial.println(" s");
     }
 }
+
+// ==========================================
+// HTTP REQUEST MANAGEMENT
+// ==========================================
+
+// Build the current game state as a JSON object.
+void Application::handleState() {
+
+    // Start the JSON object.
+    String json = "{";
+
+    // Add the spaceship energy.
+    json += "\"energy\":";
+    json += String(game.getSpaceship().getEnergy());
+    json += ",";
+
+    // Add the spaceship temperature.
+    json += "\"temperature\":";
+    json += String(game.getSpaceship().getTemperature());
+    json += ",";
+
+    // Add the spaceship integrity.
+    json += "\"integrity\":";
+    json += String(game.getSpaceship().getIntegrity());
+    json += ",";
+
+    // Add the spaceship oxygen.
+    json += "\"oxygen\":";
+    json += String(game.getSpaceship().getOxygen());
+    json += ",";
+
+    // Add the reactor power.
+    json += "\"reactorPower\":";
+    json += String(game.getSpaceship().getReactorPower());
+    json += ",";
+
+    // Add the electrical failure state.
+    json += "\"electricalFailure\":";
+    json += (game.getSpaceship().hasElectricalFailure() ? "true" : "false");
+    json += ",";
+
+    // Add the game state.
+    json += "\"gameState\":";
+    switch (game.getState()) {
+
+    case GameState::Idle:
+        json += "\"idle\"";
+        break;
+
+    case GameState::Running:
+        json += "\"running\"";
+        break;
+
+    case GameState::Victory:
+        json += "\"victory\"";
+        break;
+
+    case GameState::Defeat:
+        json += "\"defeat\"";
+        break;
+    }
+
+    json += ","; // Separate the JSON fields.
+    
+    // Add the remaining time.
+    json += "\"remainingTime\":";
+    json += String(game.getRemainingTime()/ 1000.0f);
+    
+    // Close the JSON object.
+    json += "}";
+
+    server.send(200, "application/json", json);
+}
+
+
